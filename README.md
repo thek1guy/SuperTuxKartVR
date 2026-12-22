@@ -1,3 +1,11 @@
+**VR fork: see [README-VR.md](README-VR.md) (needs WiVRn; motion sickness and seizure risk).**
+
+**VR fork: see [README-VR.md](README-VR.md) (warning: motion sickness and seizure risk).**
+
+**VR fork: see [README-VR.md](README-VR.md) (warning: motion sickness and seizure risk).**
+
+**VR fork: see [README-VR.md](README-VR.md) (warning: motion sickness and seizure risk).**
+
 # SuperTuxKart
 [![Linux build status](https://github.com/supertuxkart/stk-code/actions/workflows/linux.yml/badge.svg)](https://github.com/supertuxkart/stk-code/actions/workflows/linux.yml)
 [![Apple build status](https://github.com/supertuxkart/stk-code/actions/workflows/apple.yml/badge.svg)](https://github.com/supertuxkart/stk-code/actions/workflows/apple.yml)
