@@ -44,7 +44,8 @@
  */
 CameraNormal::CameraNormal(Camera::CameraType type,  int camera_index, 
                            AbstractKart* kart) 
-            : Camera(type, camera_index, kart), m_camera_offset(0., 0., 0.)
+            : Camera(type, camera_index, kart), m_camera_offset(0., 0., 0.),
+              m_fpv_kart_hidden(false)
 {
     m_distance = kart ? UserConfigParams::m_camera_distance : 1000.0f;
     m_ambient_light = Track::getCurrentTrack()->getDefaultAmbientColor();
@@ -164,6 +165,17 @@ void CameraNormal::moveCamera(float dt, bool smooth, float cam_angle, float dist
 }   // moveCamera
 
 //-----------------------------------------------------------------------------
+/** Makes the kart model visible again if this camera hid it. Must be called
+ *  while the kart still exists (see Camera::changeCamera / Camera::setKart).
+ */
+void CameraNormal::releaseKart()
+{
+    if (m_fpv_kart_hidden && m_kart && m_kart->getNode())
+        m_kart->getNode()->setVisible(true);
+    m_fpv_kart_hidden = false;
+}   // releaseKart
+
+//-----------------------------------------------------------------------------
 void CameraNormal::restart()
 {
     if (m_kart)
@@ -259,6 +271,18 @@ void CameraNormal::getCameraSettings(Mode mode,
             }
             break;
         }
+    case CM_FIRST_PERSON:
+        {
+            // The eye position is computed in positionCamera() directly
+            // from the kart transform; nothing here is smoothed.
+            *above_kart = 0.0f;
+            *cam_angle  = 0.0f;
+            *sideway    = 0.0f;
+            *distance   = 0.0f;
+            *smoothing  = false;
+            *cam_roll_angle = 0.0f;
+            break;
+        }
     case CM_LEADER_MODE:
         {
             *above_kart = 0.0f;
@@ -305,7 +329,21 @@ void CameraNormal::update(float dt)
     Camera::update(dt);
     if(!m_kart) return;
 
-    m_camera->setNearValue(1.0f);
+    // The eye is inside the kart in first person, so the near plane has to
+    // be much closer than for the chase camera.
+    const bool first_person = getMode() == CM_FIRST_PERSON;
+    m_camera->setNearValue(first_person ? 0.1f : 1.0f);
+
+    if (first_person && UserConfigParams::m_camera_first_person_hide_kart)
+    {
+        if (!m_fpv_kart_hidden && m_kart->getNode())
+        {
+            m_kart->getNode()->setVisible(false);
+            m_fpv_kart_hidden = true;
+        }
+    }
+    else
+        releaseKart();
 
     float above_kart, cam_angle, side_way, distance, cam_roll_angle;
     bool  smoothing;
@@ -372,6 +410,29 @@ void CameraNormal::positionCamera(float dt, float above_kart, float cam_angle,
 
     switch(mode)
     {
+    case CM_FIRST_PERSON:
+        {
+            // Sit at the driver's head and look along the kart's forward
+            // axis (+Z in kart space), with the kart's own up vector so the
+            // view banks together with the kart.
+            const btTransform kart_trans = m_kart->getSmoothedTrans();
+            const float eye_up  = UserConfigParams::m_camera_first_person_height;
+            const float eye_fwd = UserConfigParams::m_camera_first_person_forward;
+            const Vec3 eye   = kart_trans(Vec3(0, eye_up, eye_fwd));
+            const Vec3 ahead = kart_trans(Vec3(0, eye_up, eye_fwd + 1.0f));
+            const Vec3 up    = kart_trans.getBasis().getColumn(1);
+
+            m_camera->setPosition(eye.toIrrVector());
+            m_camera->setTarget(ahead.toIrrVector());
+            m_camera->setUpVector(up.toIrrVector());
+
+            if (RaceManager::get()->getNumLocalPlayers() < 2)
+            {
+                SFXManager::get()->positionListener(eye, ahead - eye,
+                                                    Vec3(0, 1, 0));
+            }
+            return;
+        }
     case CM_SPECTATOR_SOCCER:
         {
             SoccerWorld *soccer_world = dynamic_cast<SoccerWorld*> (World::getWorld());

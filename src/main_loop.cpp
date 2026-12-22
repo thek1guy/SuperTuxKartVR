@@ -53,6 +53,9 @@
 #include "states_screens/online/server_selection.hpp"
 #include "states_screens/main_menu_screen.hpp"
 #include "states_screens/state_manager.hpp"
+#ifdef ENABLE_VR
+#include "vr/vr_manager.hpp"
+#endif
 #include "utils/profiler.hpp"
 #include "utils/string_utils.hpp"
 #include "utils/time.hpp"
@@ -576,6 +579,10 @@ void MainLoop::run()
 
                 PROFILER_PUSH_CPU_MARKER("Input/GUI", 0x7F, 0x00, 0x00);
                 input_manager->update(frame_duration);
+#ifdef ENABLE_VR
+                if (VRManager::get())
+                    VRManager::get()->update(frame_duration);
+#endif
                 GUIEngine::update(frame_duration);
                 PROFILER_POP_CPU_MARKER();
                 if (!m_download_assets)

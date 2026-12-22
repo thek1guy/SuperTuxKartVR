@@ -694,6 +694,16 @@ if (NOT USE_APPLE_NETWORK_LIBRARIES)
     endif()
 endif()
 
+# Optional VR support (OpenXR). Configure with -DUSE_VR=ON.
+option(USE_VR "Build with OpenXR VR support (needs openxr and vulkan)" OFF)
+if(USE_VR)
+    find_library(OPENXR_LIBRARY NAMES openxr_loader REQUIRED)
+    find_library(VULKAN_LIBRARY NAMES vulkan REQUIRED)
+    add_definitions(-DENABLE_VR)
+    target_link_libraries(supertuxkart ${OPENXR_LIBRARY} ${VULKAN_LIBRARY})
+    message(STATUS "VR support (OpenXR) enabled.")
+endif()
+
 # Common library dependencies
 target_link_libraries(supertuxkart
     bulletdynamics

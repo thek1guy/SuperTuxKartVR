@@ -20,6 +20,9 @@
 #include "graphics/shader_based_renderer.hpp"
 
 #include "config/user_config.hpp"
+#ifdef ENABLE_VR
+#include "vr/vr_manager.hpp"
+#endif
 #include "graphics/camera/camera.hpp"
 #include "graphics/central_settings.hpp"
 #include "graphics/cpu_particle_manager.hpp"
@@ -792,6 +795,10 @@ void ShaderBasedRenderer::render(float dt, bool is_loading)
                                     (float)irr_driver->getActualScreenSize().Width, 
                                     (float)irr_driver->getActualScreenSize().Height);
 
+#ifdef ENABLE_VR
+    if (VRManager::get())
+        VRManager::get()->beginGuiCapture();
+#endif
     for(unsigned int i=0; i<Camera::getNumCameras(); i++)
     {
         Camera *camera = Camera::getCamera(i);
@@ -814,6 +821,11 @@ void ShaderBasedRenderer::render(float dt, bool is_loading)
             irr_driver->renderNetworkDebug();
         PROFILER_POP_CPU_MARKER();
     }
+
+#ifdef ENABLE_VR
+    if (VRManager::get())
+        VRManager::get()->endGuiCapture(false);
+#endif
 
     // Render the profiler
     if(UserConfigParams::m_profiler_enabled)

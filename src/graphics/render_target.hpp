@@ -97,6 +97,8 @@ public:
     irr::core::dimension2du getTextureSize() const;
     void renderToTexture(irr::scene::ICameraSceneNode* camera, float dt);
     void setFrameBuffer(FrameBuffer* fb) { m_frame_buffer = fb; }
+    /** The framebuffer that holds the result of the last renderToTexture. */
+    FrameBuffer* getFrameBuffer() const { return m_frame_buffer; }
 
 };
 

@@ -105,6 +105,9 @@ void Camera::changeCamera(unsigned int camera_index, CameraType type)
     m_all_cameras[camera_index] = new_camera;
     if(s_active_camera == old_camera)
         s_active_camera = new_camera;
+    // The kart is still alive here, so the old camera can undo changes it
+    // made to it (e.g. a hidden kart model in first person).
+    old_camera->releaseKart();
     delete old_camera;
 }   // changeCamera
 
@@ -163,6 +166,8 @@ Camera::~Camera()
  */
 void Camera::setKart(AbstractKart *new_kart)
 {
+    if (m_kart != new_kart)
+        releaseKart();
     m_kart = new_kart;
 #ifdef DEBUG
     std::string name = new_kart ? new_kart->getIdent()+"'s camera"
@@ -194,6 +199,14 @@ void Camera::setupCamera()
  */
 void Camera::setMode(Mode mode)
 {
+    // With the first-person option on, the "normal" view is the view from
+    // the driver's head. Every caller that resets the camera to CM_NORMAL
+    // (respawn, releasing look-back, recovering from a fall...) then keeps
+    // the player in first person without having to know about it.
+    if (mode == CM_NORMAL && m_type == CM_TYPE_NORMAL &&
+        UserConfigParams::m_camera_first_person)
+        mode = CM_FIRST_PERSON;
+
     if (mode == m_mode) return;
     // If we switch from reverse view, move the camera immediately to the
     // correct position.

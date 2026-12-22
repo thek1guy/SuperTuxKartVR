@@ -67,7 +67,8 @@ public:
         CM_SPECTATOR_SOCCER,   //!< for spectator (in soccer mode)
         CM_SPECTATOR_TOP_VIEW, //!< for spectator (top view on ball if soccer or top view on kart)
         CM_SIMPLE_REPLAY,
-        CM_FALLING
+        CM_FALLING,
+        CM_FIRST_PERSON       //!< From the driver's head (replaces CM_NORMAL when enabled)
     };   // Mode
 
 
@@ -179,6 +180,10 @@ public:
     void setNextSpectatorMode();
     void setKart(AbstractKart *new_kart);
     virtual void setInitialTransform();
+    /** Called while the kart is still alive when this camera stops following
+     *  it (camera replaced, or attached to another kart). Cameras that change
+     *  the kart (e.g. hide it) undo that here. */
+    virtual void releaseKart() {}
     virtual void activate(bool alsoActivateInIrrlicht=true);
     virtual void update(float dt);
     // ------------------------------------------------------------------------

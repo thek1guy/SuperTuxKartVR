@@ -20,6 +20,9 @@
 #include "challenges/story_mode_timer.hpp"
 #include "config/player_manager.hpp"
 #include "config/user_config.hpp"
+#ifdef ENABLE_VR
+#include "vr/vr_manager.hpp"
+#endif
 #include "font/bold_face.hpp"
 #include "font/digit_face.hpp"
 #include "font/font_manager.hpp"
@@ -2233,11 +2236,19 @@ void IrrDriver::update(float dt, bool is_loading)
         m_video_driver->beginScene(/*backBuffer clear*/ true, /*zBuffer*/ true,
                                    video::SColor(255,100,101,140));
 
+#ifdef ENABLE_VR
+        if (VRManager::get())
+            VRManager::get()->beginGuiCapture();
+#endif
         GUIEngine::render(dt, is_loading);
         if (m_render_nw_debug && !is_loading)
         {
             renderNetworkDebug();
         }
+#ifdef ENABLE_VR
+        if (VRManager::get())
+            VRManager::get()->endGuiCapture(true);
+#endif
         m_video_driver->endScene();
 #endif
     }

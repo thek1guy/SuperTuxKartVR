@@ -364,6 +364,30 @@ void InputManager::handleStaticAction(int key, int value)
             }
             break;
         }
+#ifndef SERVER_ONLY
+        case IRR_KEY_F8:
+        {
+            // Toggle first-person view. F8 is also a debug key, but that one
+            // only exists in artist debug mode.
+            if (value && world && !UserConfigParams::m_artist_debug_mode)
+            {
+                UserConfigParams::m_camera_first_person =
+                    !UserConfigParams::m_camera_first_person;
+                for (unsigned int i = 0; i < Camera::getNumCameras(); i++)
+                {
+                    Camera* camera = Camera::getCamera(i);
+                    if (camera->getType() == Camera::CM_TYPE_NORMAL &&
+                        (camera->getMode() == Camera::CM_NORMAL ||
+                         camera->getMode() == Camera::CM_FIRST_PERSON))
+                    {
+                        // setMode() maps CM_NORMAL to the right view
+                        camera->setMode(Camera::CM_NORMAL);
+                    }
+                }
+            }
+            break;
+        }
+#endif
         case IRR_KEY_F11:
         {
             if (value)

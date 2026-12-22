@@ -1042,6 +1042,26 @@ namespace UserConfigParams
             &m_camera_normal,
             "Angle between camera and plane of kart (pitch) when the camera is pointing forward"));
 
+    PARAM_PREFIX BoolUserConfigParam          m_camera_first_person
+            PARAM_DEFAULT(  BoolUserConfigParam(false, "first-person",
+            &m_camera_normal,
+            "View the race from the driver's head instead of the chase camera (F8 toggles it in-game)"));
+
+    PARAM_PREFIX BoolUserConfigParam          m_camera_first_person_hide_kart
+            PARAM_DEFAULT(  BoolUserConfigParam(false, "first-person-hide-kart",
+            &m_camera_normal,
+            "Hide the whole kart model (driver included) in the first-person view"));
+
+    PARAM_PREFIX FloatUserConfigParam         m_camera_first_person_height
+            PARAM_DEFAULT(  FloatUserConfigParam(0.85f, "first-person-height",
+            &m_camera_normal,
+            "Height of the first-person eye point above the kart origin, in kart-local units"));
+
+    PARAM_PREFIX FloatUserConfigParam         m_camera_first_person_forward
+            PARAM_DEFAULT(  FloatUserConfigParam(0.05f, "first-person-forward",
+            &m_camera_normal,
+            "Forward offset of the first-person eye point from the kart origin, in kart-local units"));
+
     PARAM_PREFIX FloatUserConfigParam         m_camera_forward_smooth_position
             PARAM_DEFAULT(  FloatUserConfigParam(0.2, "forward-smooth-position",
             &m_camera_normal,

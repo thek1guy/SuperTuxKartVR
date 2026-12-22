@@ -1,0 +1,126 @@
+# SuperTuxKart VR - Flatpak manifest (UNTESTED: written without access to
+# flatpak-builder; expect to fix a build error or two, paste them back).
+# Lives in <repo>/flatpak/. Build from that folder (see BUILD.md steps).
+app-id: org.k1.SuperTuxKartVR
+runtime: org.freedesktop.Platform
+runtime-version: '25.08'
+sdk: org.freedesktop.Sdk
+command: supertuxkart-vr
+
+finish-args:
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --share=ipc
+  - --socket=pulseaudio
+  - --share=network
+  - --device=dri
+  # WiVRn (Flatpak build) as OpenXR runtime: its socket, its files and the
+  # active_runtime.json that points at it.
+  - --filesystem=xdg-run/wivrn:ro
+  - --filesystem=xdg-data/flatpak/app/io.github.wivrn.wivrn:ro
+  - --filesystem=/var/lib/flatpak/app/io.github.wivrn.wivrn:ro
+  - --filesystem=xdg-config/openxr:ro
+
+modules:
+  - name: openxr-loader
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DBUILD_TESTS=OFF
+      - -DBUILD_API_LAYERS=OFF
+    sources:
+      - type: git
+        url: https://github.com/KhronosGroup/OpenXR-SDK.git
+        tag: release-1.1.43
+
+  - name: sdl2
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DSDL_STATIC=OFF
+      - -DSDL_TESTS=OFF
+    sources:
+      - type: git
+        url: https://github.com/libsdl-org/SDL.git
+        tag: release-2.30.12
+
+  - name: openal-soft
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DALSOFT_EXAMPLES=OFF
+      - -DALSOFT_UTILS=OFF
+      - -DALSOFT_TESTS=OFF
+    sources:
+      - type: git
+        url: https://github.com/kcat/openal-soft.git
+        tag: '1.23.1'
+
+  - name: libogg
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DBUILD_SHARED_LIBS=ON
+    sources:
+      - type: git
+        url: https://github.com/xiph/ogg.git
+        tag: v1.3.5
+
+  - name: libvorbis
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DBUILD_SHARED_LIBS=ON
+    sources:
+      - type: git
+        url: https://github.com/xiph/vorbis.git
+        tag: v1.3.7
+
+  # Game data (tracks, karts, music, shaders) from the official 1.5 release,
+  # the same folder used with SUPERTUXKART_DATADIR when running from source.
+  # The sha256 below is a placeholder, run flatpak/fetch-data-sha.sh.
+  - name: supertuxkart-data
+    buildsystem: simple
+    build-commands:
+      - mkdir -p /app/share/supertuxkart
+      - cp -a data /app/share/supertuxkart/
+    sources:
+      - type: archive
+        url: https://github.com/supertuxkart/stk-code/releases/download/1.5/SuperTuxKart-1.5-linux-x86_64.tar.xz
+        sha256: REPLACE_WITH_SHA256
+
+  - name: supertuxkart-vr
+    buildsystem: simple
+    build-commands:
+      - cmake -S . -B _flatpak_build -G Ninja -DCMAKE_BUILD_TYPE=Release
+        -DCMAKE_PREFIX_PATH=/app -DUSE_VR=ON -DBUILD_RECORDER=OFF
+        -DUSE_WIIUSE=OFF -DCHECK_ASSETS=OFF
+      - ninja -C _flatpak_build -j${FLATPAK_BUILDER_N_JOBS}
+      - install -Dm755 _flatpak_build/bin/supertuxkart /app/bin/supertuxkart-bin
+      - install -Dm755 supertuxkart-vr /app/bin/supertuxkart-vr
+      - install -Dm644 org.k1.SuperTuxKartVR.desktop
+        /app/share/applications/org.k1.SuperTuxKartVR.desktop
+    sources:
+      - type: dir
+        path: ..
+        skip:
+          - .git
+          - cmake_build
+          - flatpak
+      - type: script
+        dest-filename: supertuxkart-vr
+        commands:
+          - export SUPERTUXKART_DATADIR=/app/share/supertuxkart
+          - RT="$HOME/.config/openxr/1/active_runtime.json"
+          - if [ -z "$XR_RUNTIME_JSON" ] && [ -f "$RT" ]; then export XR_RUNTIME_JSON="$RT"; fi
+          - exec /app/bin/supertuxkart-bin --vr --screensize=1280x720 "$@"
+      - type: inline
+        dest-filename: org.k1.SuperTuxKartVR.desktop
+        contents: |
+          [Desktop Entry]
+          Type=Application
+          Name=SuperTuxKart VR
+          Comment=SuperTuxKart with VR steering and a first-person view
+          Exec=supertuxkart-vr
+          Terminal=false
+          Categories=Game;

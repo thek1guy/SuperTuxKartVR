@@ -53,6 +53,9 @@ private:
 
     Mode            m_last_smooth_mode;
 
+    /** True while this camera has hidden the kart model for first person. */
+    bool            m_fpv_kart_hidden;
+
     void moveCamera(float dt, bool smooth, float cam_angle, float distance);
 
     void getCameraSettings(Mode mode,
@@ -83,6 +86,8 @@ public:
     bool isFPS() { return false; }
     // ------------------------------------------------------------------------
     virtual void update(float dt) OVERRIDE;
+    // ------------------------------------------------------------------------
+    virtual void releaseKart() OVERRIDE;
     // ------------------------------------------------------------------------
     /** Sets the ambient light for this camera. */
     void setAmbientLight(const video::SColor &color) { m_ambient_light=color; }

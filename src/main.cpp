@@ -283,6 +283,9 @@ extern "C" {
 #include "tracks/track_manager.hpp"
 #include "utils/command_line.hpp"
 #include "utils/constants.hpp"
+#ifdef ENABLE_VR
+#include "vr/vr_manager.hpp"
+#endif
 #include "utils/crash_reporting.hpp"
 #include "utils/leak_check.hpp"
 #include "utils/log.hpp"
@@ -581,6 +584,9 @@ void cmdLineHelp()
                               "menu.\n"
     "  -R,  --race-now         Same as -N but also skip the ready-set-go phase"
                               " and the music.\n"
+#ifdef ENABLE_VR
+    "       --vr               Use a VR headset (OpenXR) for steering.\n"
+#endif
     "       --use-keyboard=N   Used in conjunction with the -N or -R option, will assign the player to the specified"
                               " keyboard. Is zero indexed.\n"
     "       --use-gamepad=N    Used in conjunction with the -N or -R option, will assign the player to the specified"
@@ -2322,6 +2328,10 @@ int main(int argc, char *argv[])
         }
         else
             main_loop = new MainLoop(0/*parent_pid*/);
+#ifdef ENABLE_VR
+        if (CommandLine::has("--vr"))
+            VRManager::create();
+#endif
         material_manager->loadMaterial();
 
         // Preload the explosion effects (explode.png)
@@ -2639,6 +2649,10 @@ int main(int argc, char *argv[])
     }
 
     /* Program closing...*/
+
+#ifdef ENABLE_VR
+    VRManager::destroy();
+#endif
 
 #ifdef ENABLE_WIIUSE
     if(wiimote_manager)

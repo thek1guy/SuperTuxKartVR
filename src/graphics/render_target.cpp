@@ -119,8 +119,11 @@ GL3RenderTarget::GL3RenderTarget(const irr::core::dimension2du &dimension,
 
 GL3RenderTarget::~GL3RenderTarget()
 {
+    // Only clear the renderer's pointer if it is ours: with VR eye targets
+    // the renderer keeps using its own RTT during a race.
+    if (m_renderer->getRTTs() == m_rtts)
+        m_renderer->setRTT(NULL);
     delete m_rtts;
-    m_renderer->setRTT(NULL);
 }   // ~GL3RenderTarget
 
 //-----------------------------------------------------------------------------
@@ -128,8 +131,12 @@ void GL3RenderTarget::renderToTexture(irr::scene::ICameraSceneNode* camera,
                                       float dt)
 {
     m_frame_buffer = NULL;
+    // Give the renderer its own RTT back afterwards, so this can also be
+    // used in the middle of a race (VR eye views).
+    RTT* previous_rtts = m_renderer->getRTTs();
     m_renderer->setRTT(m_rtts);
     m_renderer->renderToTexture(this, camera, dt);
+    m_renderer->setRTT(previous_rtts);
 
 }   // renderToTexture
 
