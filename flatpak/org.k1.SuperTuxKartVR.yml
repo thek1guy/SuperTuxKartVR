@@ -24,8 +24,10 @@ finish-args:
 modules:
   - name: openxr-loader
     buildsystem: cmake-ninja
+    builddir: true
     config-opts:
       - -DCMAKE_BUILD_TYPE=Release
+      - -DCMAKE_POLICY_VERSION_MINIMUM=3.5
       - -DBUILD_TESTS=OFF
       - -DBUILD_API_LAYERS=OFF
     sources:
@@ -35,10 +37,13 @@ modules:
 
   - name: sdl2
     buildsystem: cmake-ninja
+    builddir: true
     config-opts:
       - -DCMAKE_BUILD_TYPE=Release
+      - -DCMAKE_POLICY_VERSION_MINIMUM=3.5
       - -DSDL_STATIC=OFF
       - -DSDL_TESTS=OFF
+      - -DSDL_PIPEWIRE=OFF
     sources:
       - type: git
         url: https://github.com/libsdl-org/SDL.git
@@ -46,11 +51,14 @@ modules:
 
   - name: openal-soft
     buildsystem: cmake-ninja
+    builddir: true
     config-opts:
       - -DCMAKE_BUILD_TYPE=Release
+      - -DCMAKE_POLICY_VERSION_MINIMUM=3.5
       - -DALSOFT_EXAMPLES=OFF
       - -DALSOFT_UTILS=OFF
       - -DALSOFT_TESTS=OFF
+      - "-DCMAKE_CXX_FLAGS=-include cstdint"
     sources:
       - type: git
         url: https://github.com/kcat/openal-soft.git
@@ -58,8 +66,10 @@ modules:
 
   - name: libogg
     buildsystem: cmake-ninja
+    builddir: true
     config-opts:
       - -DCMAKE_BUILD_TYPE=Release
+      - -DCMAKE_POLICY_VERSION_MINIMUM=3.5
       - -DBUILD_SHARED_LIBS=ON
     sources:
       - type: git
@@ -68,8 +78,10 @@ modules:
 
   - name: libvorbis
     buildsystem: cmake-ninja
+    builddir: true
     config-opts:
       - -DCMAKE_BUILD_TYPE=Release
+      - -DCMAKE_POLICY_VERSION_MINIMUM=3.5
       - -DBUILD_SHARED_LIBS=ON
     sources:
       - type: git
@@ -86,8 +98,8 @@ modules:
       - cp -a data /app/share/supertuxkart/
     sources:
       - type: archive
-        url: https://github.com/supertuxkart/stk-code/releases/download/1.5/SuperTuxKart-1.5-linux-x86_64.tar.xz
-        sha256: REPLACE_WITH_SHA256
+        url: https://github.com/supertuxkart/stk-code/releases/download/1.5/SuperTuxKart-1.5-linux-x86_64.tar.gz
+        sha256: 57090b6c2163eb691f20104ae9712204acbb4e8341059dee0a5ff5315efc401b
 
   - name: supertuxkart-vr
     buildsystem: simple
@@ -111,7 +123,7 @@ modules:
         dest-filename: supertuxkart-vr
         commands:
           - export SUPERTUXKART_DATADIR=/app/share/supertuxkart
-          - RT="$HOME/.config/openxr/1/active_runtime.json"
+          - RT="$(readlink -f "$HOME/.config/openxr/1/active_runtime.json" 2>/dev/null)"
           - if [ -z "$XR_RUNTIME_JSON" ] && [ -f "$RT" ]; then export XR_RUNTIME_JSON="$RT"; fi
           - exec /app/bin/supertuxkart-bin --vr --screensize=1280x720 "$@"
       - type: inline
