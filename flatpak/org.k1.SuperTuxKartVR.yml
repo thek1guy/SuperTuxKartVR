@@ -136,3 +136,23 @@ modules:
           Exec=supertuxkart-vr
           Terminal=false
           Categories=Game;
+
+  - name: app-icon
+    buildsystem: simple
+    build-commands:
+      - for s in 48 64 128 256 512; do install -Dm644 supertuxkart_$s.png /app/share/icons/hicolor/${s}x${s}/apps/org.k1.SuperTuxKartVR.png; done
+      - install -Dm644 org.k1.SuperTuxKartVR.desktop /app/share/applications/org.k1.SuperTuxKartVR.desktop
+    sources:
+      - type: dir
+        path: ../data
+      - type: inline
+        dest-filename: org.k1.SuperTuxKartVR.desktop
+        contents: |
+          [Desktop Entry]
+          Type=Application
+          Name=SuperTuxKart VR
+          Comment=SuperTuxKart with VR steering and a first-person view
+          Exec=supertuxkart-vr
+          Icon=org.k1.SuperTuxKartVR
+          Terminal=false
+          Categories=Game;
